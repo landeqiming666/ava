@@ -18,7 +18,7 @@ async function apiCreator(options = {}) {
 	options.projectDir ??= ROOT_DIR;
 	options.chalkOptions = {level: 0};
 	options.concurrency = 2;
-	options.experiments = {};
+	options.experiments ??= {};
 	options.extensions = normalizeExtensions(options.extensions, providers);
 	options.globs = normalizeGlobs({
 		files: options.files, ignoredByWatcher: options.watchMode?.ignoreChanges, extensions: options.extensions, providers,
@@ -35,6 +35,53 @@ const options = [
 ];
 
 for (const opt of options) {
+	test(`randomizeTests seed - workerThreads: ${opt.workerThreads}`, async t => {
+		const api = await apiCreator({
+			...opt,
+			experiments: {randomizeTests: true},
+			randomizeTestsSeed: 'repeatable',
+		});
+
+		const run = api.run({files: [path.join(__dirname, 'fixture/fail-fast/single-file/test.js')]});
+		const {value: {data: plan}} = await api.events('run').next();
+		t.equal(plan.randomizeTestsSeed, 'repeatable');
+		await run;
+	});
+
+	test(`randomizeTests seed is omitted unless experiment is enabled - workerThreads: ${opt.workerThreads}`, async t => {
+		const api = await apiCreator({
+			...opt,
+			randomizeTestsSeed: 'ignored',
+		});
+
+		const run = api.run({files: [path.join(__dirname, 'fixture/fail-fast/single-file/test.js')]});
+		const {value: {data: plan}} = await api.events('run').next();
+		t.equal(plan.randomizeTestsSeed, null);
+		await run;
+	});
+
+	test(`randomizeTests seed randomizes test files - workerThreads: ${opt.workerThreads}`, async t => {
+		const api = await apiCreator({
+			...opt,
+			cacheEnabled: false,
+			experiments: {randomizeTests: true},
+			randomizeTestsSeed: 'repeatable',
+		});
+
+		const files = ['a.js', 'b.js', 'c.js', 'd.js', 'e.js', 'f.js'].map(file => path.join(__dirname, 'fixture/random-order', file));
+		const run = api.run({testFileSelector: () => files});
+		const {value: {data: plan}} = await api.events('run').next();
+		t.strictSame(plan.files, [
+			path.join(__dirname, 'fixture/random-order/f.js'),
+			path.join(__dirname, 'fixture/random-order/e.js'),
+			path.join(__dirname, 'fixture/random-order/d.js'),
+			path.join(__dirname, 'fixture/random-order/c.js'),
+			path.join(__dirname, 'fixture/random-order/a.js'),
+			path.join(__dirname, 'fixture/random-order/b.js'),
+		]);
+		await run;
+	});
+
 	test(`fail-fast mode - workerThreads: ${opt.workerThreads} - single file & serial`, async t => {
 		const api = await apiCreator({
 			...opt,

@@ -209,6 +209,17 @@ export default {
 };
 ```
 
+Enable `randomizeTests` to run concurrent tests within each test file in a randomized order. Serial tests still run in declaration order. AVA prints the seed used for the run so the same order can be reproduced with the `randomizeTestsSeed` configuration.
+
+```js
+export default {
+	nonSemVerExperiments: {
+		randomizeTests: true
+	},
+	randomizeTestsSeed: '2026-05-16'
+};
+```
+
 ## Requiring extra modules
 
 Use the `require` configuration to load extra modules before test files are loaded. Relative paths are resolved against the project directory and can be loaded through `@ava/typescript`. Otherwise, modules are loaded from within the `node_modules` directory inside the project.

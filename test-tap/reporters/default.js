@@ -63,4 +63,72 @@ test(async t => {
 		t.test('logs provided during a pending test logged at the end', run('timeoutContextLogs'));
 		t.end();
 	});
+
+	t.test('default reporter - randomizeTests seed', async t => {
+		t.plan(1);
+
+		const tty = new TTYStream({
+			columns: 200,
+			sanitizers: [],
+		});
+		const reporter = new Reporter({
+			extensions: ['js'],
+			projectDir: report.projectDir('regular'),
+			durationThreshold: 60_000,
+			reportStream: tty,
+			stdStream: tty,
+			watching: false,
+		});
+
+		reporter.startRun({
+			bailWithoutReporting: false,
+			failFastEnabled: false,
+			files: ['test.js'],
+			firstRun: true,
+			matching: false,
+			previousFailures: 0,
+			randomizeTestsSeed: 'repeatable',
+			status: {
+				emptyParallelRun: false,
+				selectionInsights: {
+					filter: [],
+					ignoredFilterPatternFiles: [],
+					testFileCount: 1,
+					selectionCount: 1,
+				},
+				on() {
+					return () => {};
+				},
+			},
+		});
+		reporter.consumeStateChange({
+			type: 'stats',
+			stats: {
+				byFile: new Map(),
+				declaredTests: 1,
+				failedHooks: 0,
+				failedTests: 0,
+				failedWorkers: 0,
+				files: 1,
+				parallelRuns: null,
+				finishedWorkers: 1,
+				internalErrors: 0,
+				remainingTests: 0,
+				passedKnownFailingTests: 0,
+				passedTests: 1,
+				selectedTests: 1,
+				sharedWorkerErrors: 0,
+				skippedTests: 0,
+				timedOutTests: 0,
+				timeouts: 0,
+				todoTests: 0,
+				uncaughtExceptions: 0,
+				unhandledRejections: 0,
+			},
+		});
+		reporter.endRun();
+		tty.end();
+
+		t.match(tty.asBuffer().toString(), /Randomized test order with seed repeatable/);
+	});
 });

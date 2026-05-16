@@ -14,7 +14,13 @@
 
   Test failed via `t.fail()`
 
+  [90m› ExecutionContext.fail (file://lib/assert.js:288:15)[39m
   [90m› file://test-tap/fixture/report/failfast/a.js:3:22[39m
+  [90m› Test.callFn (file://lib/test.js:532:26)[39m
+  [90m› Test.run (file://lib/test.js:541:33)[39m
+  [90m› Runner.runSingle (file://lib/runner.js:282:33)[39m
+  [90m› Runner.runTest (file://lib/runner.js:364:30)[39m
+  [90m› async Runner.start (file://lib/runner.js:528:15)[39m
 
   [90m─[39m
 

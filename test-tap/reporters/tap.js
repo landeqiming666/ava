@@ -49,4 +49,47 @@ test(async t => {
 	t.test('tap reporter - second failFast run', run('failFast2'));
 	t.test('tap reporter - only run', run('only'));
 	t.test('tap reporter - edge cases', run('edgeCases'));
+
+	t.test('tap reporter - randomizeTests seed', t => {
+		t.plan(1);
+
+		const tty = new TTYStream({
+			columns: 200,
+			sanitizers: [],
+		});
+		const reporter = new TapReporter({
+			extensions: ['js'],
+			projectDir: report.projectDir('regular'),
+			reportStream: tty,
+			stdStream: tty,
+		});
+
+		reporter.startRun({
+			files: ['test.js'],
+			filePathPrefix: '',
+			randomizeTestsSeed: 'repeatable',
+			status: {
+				on() {
+					return () => {};
+				},
+			},
+		});
+		reporter.consumeStateChange({
+			type: 'stats',
+			stats: {
+				failedTests: 0,
+				files: 1,
+				parallelRuns: null,
+				passedKnownFailingTests: 0,
+				passedTests: 1,
+				remainingTests: 0,
+				skippedTests: 0,
+				todoTests: 0,
+			},
+		});
+		reporter.endRun();
+		tty.end();
+
+		t.match(tty.asBuffer().toString(), /# Randomized test order with seed repeatable/);
+	});
 });

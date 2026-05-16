@@ -99,6 +99,64 @@ test('run serial tests before concurrent ones', t => {
 	});
 });
 
+test('can randomize concurrent tests using a seed', async t => {
+	const run = seed => {
+		const array = [];
+		return promiseEnd(new Runner({
+			experiments: {randomizeTests: true},
+			file: import.meta.url,
+			randomizeSeed: seed,
+		}), runner => {
+			for (const title of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
+				runner.chain(title, a => {
+					array.push(title);
+					a.pass();
+				});
+			}
+		}).then(() => array);
+	};
+
+	const declarationOrder = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+	const firstRun = await run('seed one');
+	const secondRun = await run('seed one');
+	const thirdRun = await run('seed two');
+
+	t.strictSame(firstRun, secondRun);
+	t.notSame(firstRun, declarationOrder);
+	t.notSame(firstRun, thirdRun);
+});
+
+test('randomization preserves serial test order', t => {
+	const array = [];
+	return promiseEnd(new Runner({
+		experiments: {randomizeTests: true},
+		file: import.meta.url,
+		randomizeSeed: 'seed',
+	}), runner => {
+		runner.chain('concurrent a', a => {
+			array.push('concurrent a');
+			a.pass();
+		});
+
+		runner.chain.serial('serial a', a => {
+			array.push('serial a');
+			a.pass();
+		});
+
+		runner.chain.serial('serial b', a => {
+			array.push('serial b');
+			a.pass();
+		});
+
+		runner.chain('concurrent b', a => {
+			array.push('concurrent b');
+			a.pass();
+		});
+	}).then(() => {
+		t.strictSame(array.slice(0, 2), ['serial a', 'serial b']);
+	});
+});
+
 test('anything can be skipped', t => {
 	const array = [];
 	function pusher(title) {
