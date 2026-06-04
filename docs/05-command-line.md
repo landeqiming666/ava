@@ -37,6 +37,10 @@ Options:
       --no-worker-threads  Don't use worker threads                    [boolean]
       --node-arguments     Additional Node.js arguments for launching worker
                            processes (specify as a single string)       [string]
+      --seed               Seed used by --shuffle to randomize test order
+                           reproducibly                                [number]
+      --shuffle            Randomize test file order and concurrent tests
+                                                                      [boolean]
   -s, --serial             Run tests serially                          [boolean]
   -t, --tap                Generate TAP output                         [boolean]
   -T, --timeout            Set global timeout (milliseconds or human-readable,
@@ -79,6 +83,8 @@ Files inside `node_modules` are *always* ignored. So are files starting with `_`
 * `**/tests/**/fixtures/**/*`
 
 When using `npm test`, you can pass positional arguments directly `npm test test2.js`, but flags needs to be passed like `npm test -- --verbose`.
+
+Use `--shuffle` to randomize test file order and the order in which concurrent tests start within each file. The selected seed is printed by the reporter so the same order can be reproduced with `--seed=<number>`. Serial tests keep their declaration order.
 
 ## Running tests with matching titles
 
